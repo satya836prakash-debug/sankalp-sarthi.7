@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sankalp
+      POSTGRES_USER: sankalp_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your environment}
+      SANKALP_APP_PASSWORD: ${SANKALP_APP_PASSWORD:?Set SANKALP_APP_PASSWORD in your environment}
+    ports:
+      - "5432:5432"
+    volumes:
+      - sankalp-db:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sankalp -d sankalp"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  sankalp-db:
