@@ -5,3 +5,8 @@ __pycache__/
 *.py[cod]
 test.db
 .DS_Store
+node_modules/
+.next/
+.dist/
+.build/
+*.log/
