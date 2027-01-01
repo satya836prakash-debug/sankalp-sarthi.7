@@ -43,8 +43,8 @@ module.exports = async function handler(req, res) {
   if (!message) return res.status(400).json({ error: "Empty message" });
 
   const providers = [
-    gemini(env.GEMINI_MODEL || "gemini-3.5-flash"),
-    gemini("gemini-3.1-flash-lite"),
+    gemini(env.GEMINI_MODEL || "gemini-3.8-flash"),
+    gemini("gemini-3.5-flash-lite"),
     compatible("groq", env.GROQ_API_KEY, "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b"),
     compatible("openrouter", env.OPENROUTER_API_KEY, "https://openrouter.ai/api/v1/chat/completions", "openrouter/free"),
     compatible("mistral", env.MISTRAL_API_KEY, "https://api.mistral.ai/v1/chat/completions", "mistral-small-latest"),
