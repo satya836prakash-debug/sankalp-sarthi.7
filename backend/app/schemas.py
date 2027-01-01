@@ -106,3 +106,29 @@ class MasteryResponse(BaseModel):
     mastery_score: Decimal
     attempts_count: int
     last_practiced: datetime
+
+class PracticeAttemptCreate(BaseModel):
+    subject: Subject
+    topic_slug: str = Field(min_length=1, max_length=128)
+    correct: bool
+    minutes_spent: int = Field(default=1, ge=1, le=300)
+
+
+class SubjectReportItem(BaseModel):
+    subject: str
+    topics_count: int
+    total_attempts: int
+    avg_mastery: float
+
+
+class StudyReportResponse(BaseModel):
+    total_attempts: int
+    overall_mastery: float
+    subjects: list[SubjectReportItem]
+
+
+class StudyReminderCreate(BaseModel):
+    subject: Subject
+    topic: str = Field(min_length=1, max_length=128)
+    remind_at_hhmm: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    enabled: bool = True
