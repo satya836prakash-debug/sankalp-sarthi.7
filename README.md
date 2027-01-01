@@ -3,6 +3,7 @@
 Sankalp is a responsive AI-powered STEM tutoring dashboard for school and
 undergraduate learners. It includes a static frontend and a FastAPI/PostgreSQL
 backend foundation.
+copyright(c)2027{satya prakash}.all rights reserved
 
 ## Frontend
 
