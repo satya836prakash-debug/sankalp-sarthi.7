@@ -238,3 +238,83 @@ def get_mastery(
         .order_by(TopicMastery.last_practiced.desc())
         .all()
     )
+from datetime import datetime, timezone
+from decimal import Decimal
+
+@app.post("/v1/users/me/mastery/attempt", response_model=MasteryResponse, tags=["users"])
+def record_practice_attempt(
+    payload: PracticeAttemptCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    row = (
+        db.query(TopicMastery)
+        .filter(
+            TopicMastery.user_id == current_user.user_id,
+            TopicMastery.subject == payload.subject,
+            TopicMastery.topic_slug == payload.topic_slug,
+        )
+        .one_or_none()
+    )
+    delta = Decimal("0.08") if payload.correct else Decimal("-0.03")
+    if row is None:
+        initial = Decimal("0.60") if payload.correct else Decimal("0.20")
+        row = TopicMastery(
+            user_id=current_user.user_id,
+            subject=payload.subject,
+            topic_slug=payload.topic_slug,
+            mastery_score=initial,
+            attempts_count=1,
+            last_practiced=datetime.now(timezone.utc),
+        )
+        db.add(row)
+    else:
+        next_score = max(Decimal("0.00"), min(Decimal("1.00"), row.mastery_score + delta))
+        row.mastery_score = next_score
+        row.attempts_count += 1
+        row.last_practiced = datetime.now(timezone.utc)
+
+    db.commit()
+    db.refresh(row)
+    return row
+
+
+@app.get("/v1/users/me/report", response_model=StudyReportResponse, tags=["users"])
+def get_study_report(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    rows = (
+        db.query(TopicMastery)
+        .filter(TopicMastery.user_id == current_user.user_id)
+        .all()
+    )
+    grouped: dict[str, list[TopicMastery]] = {}
+    for r in rows:
+        grouped.setdefault(r.subject, []).append(r)
+
+    subjects_report = []
+    total_attempts = 0
+    weighted_sum = Decimal("0")
+
+    for subj, items in grouped.items():
+        attempts = sum(i.attempts_count for i in items)
+        avg_score = sum(i.mastery_score for i in items) / Decimal(len(items))
+        total_attempts += attempts
+        weighted_sum += avg_score * Decimal(len(items))
+        subjects_report.append(
+            SubjectReportItem(
+                subject=subj,
+                topics_count=len(items),
+                total_attempts=attempts,
+                avg_mastery=round(float(avg_score) * 100, 1),
+            )
+        )
+
+    overall = round(float(weighted_sum / Decimal(len(rows))) * 100, 1) if rows else 0.0
+    return StudyReportResponse(
+        total_attempts=total_attempts,
+        overall_mastery=overall,
+        subjects=subjects_report,
+    )
+
