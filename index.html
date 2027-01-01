@@ -188,6 +188,12 @@
 
           <aside class="right-column">
             <section class="mastery-card">
+              <div class="panel-heading"><div><span class="eyebrow">STUDY TIMER</span><h2 id="timer-display">00:00:00</h2></div></div>
+              <button class="modal-primary" id="start-timer">Start</button>
+              <button class="modal-primary" id="stop-timer" disabled>Stop</button>
+              <p id="timer-status">Loading…</p>
+            </section>
+            <section class="mastery-card">
               <div class="panel-heading"><div><span class="eyebrow">THIS WEEK</span><h2>Learning streak</h2></div><button class="calendar-button" aria-label="Calendar">
                 <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
               </button></div>
@@ -241,5 +247,6 @@
     </div>
 
     <script src="./app.js"></script>
+    <script src="./script.js"></script>
   </body>
 </html>
